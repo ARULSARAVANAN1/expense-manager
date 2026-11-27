@@ -39,7 +39,53 @@ client/
 server/
 ```
 
+## Installed app
+
+The production build includes a web app manifest and service worker. Install the
+site from a browser using Add to Home Screen or Install to launch it in
+standalone mode. HTTPS is required except on localhost. The service worker
+precaches the app shell and static assets; it does not cache API responses or
+financial records. Offline access to the shell does not make sign-in or finance
+data available without the API.
+If a stored session cannot be verified while offline, the existing
+authentication flow clears it and requires signing in again.
+
+The React `useStandalone` hook detects standalone display mode, including iOS
+home-screen launches. Mobile shell styles use SCSS and shared CSS custom
+properties; the existing desktop styles remain unchanged. Service worker
+updates activate after existing app tabs using the previous version close.
+
 ## UI
+
+The mobile design-system primitives live in `src/ui` and use scoped SCSS from
+`ui.module.scss` with custom-property tokens from `src/styles/tokens.scss`.
+`DesignSystemExample.tsx` demonstrates each primitive within an existing
+React Router provider; it is not mounted by the application. Interactive
+components accept disabled/loading states where applicable, while status and
+layout components remain non-interactive. `BottomSheet` uses a native modal
+dialog without changing body scroll styles. The `useMediaQuery`,
+`useIsStandalone`, and `useReducedMotion` hooks live in `src/hooks`.
+
+The primary component APIs are:
+
+- `Button`: native button props, `variant`, `loading`, and `loadingLabel`.
+  `IconButton` adds an `icon` and required accessible `label`; `Chip` adds
+  `selected`.
+- `Input`: native input props and required `label`, plus `error`, `loading`,
+  and `prefix`. `AmountInput` adds `currencySymbol` and uses decimal input.
+- `SegmentedControl`: `label`, `value`, `options`, and `onChange`, with
+  optional `disabled` and `loading`.
+- `Card`: native div props. `ListRow` accepts `title`, `subtitle`, `leading`,
+  `trailing`, and an optional `onClick`; actionable rows can be disabled or
+  loading.
+- `BottomSheet`: controlled `open`, `title`, `onClose`, `children`, and
+  optional `loading`. `Toast` takes `message`, optional `tone`, and `onDismiss`;
+  its parent controls when it is displayed.
+- `Skeleton` accepts an accessible `label`; `EmptyState` accepts `title`,
+  `description`, `icon`, and `action`. `CategoryIcon` accepts an `icon`,
+  optional accessible `label`, and `tone`.
+- `TabBar` takes `tabs`, an optional navigation `label`, and `loading`.
+  It requires a React Router provider.
 
 The application supports Light, Dark, and System appearance from the topbar
 account menu and the login/signup appearance selector. System appearance follows

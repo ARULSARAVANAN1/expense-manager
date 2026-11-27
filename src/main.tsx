@@ -11,11 +11,23 @@ import './styles/global.css'
 import App from './App.tsx'
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import StandaloneMode from "./components/StandaloneMode";
+import "./styles/mobile.css";
+import "./styles/pwa.scss";
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js").catch((error: unknown) => {
+      console.error("Unable to register the app service worker.", error);
+    });
+  });
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <AuthProvider>
+        <StandaloneMode />
         <App />
       </AuthProvider>
       <Tooltip

@@ -1,0 +1,49 @@
+@use "tokens";
+
+@mixin mobile-document {
+  height: 100dvh;
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+@mixin mobile-interactions {
+  #root {
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :is(input, textarea, [contenteditable="true"], p, h1, h2, h3, h4, h5, h6, dt, dd, td, th) {
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  #root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+    font-size: var(--pwa-input-font-size);
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    @include mobile-document;
+  }
+
+  @include mobile-interactions;
+}
+
+html.is-standalone,
+.is-standalone body {
+  @include mobile-document;
+}
+
+.is-standalone {
+  @include mobile-interactions;
+}
+
+.is-standalone .topbar {
+  height: auto;
+  min-height: calc(var(--pwa-topbar-height) + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}

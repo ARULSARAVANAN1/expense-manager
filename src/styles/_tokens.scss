@@ -1,0 +1,10 @@
+:root {
+  --pwa-input-font-size: 16px;
+  --pwa-topbar-height: 76px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --pwa-topbar-height: 64px;
+  }
+}
