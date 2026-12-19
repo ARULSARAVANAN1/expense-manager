@@ -13,6 +13,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import StandaloneMode from "./components/StandaloneMode";
 import "./styles/mobile.css";
+import "./styles/glass.css";
 import "./styles/pwa.scss";
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

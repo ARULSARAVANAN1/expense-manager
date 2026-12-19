@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 type FinanceTone = "income" | "expense" | "positive" | "negative" | "warning";
@@ -72,9 +72,10 @@ interface SummaryCardProps {
   surfaceTone?: "income" | "expense" | "purple" | "warning";
   to?: string;
   animateValue?: boolean;
+  footer?: ReactNode;
 }
 
-function SummaryCard({ label, value, detail, icon, tone = "blue", valueTone, detailTone, featured = false, loading = false, unavailable = false, surfaceTone, to, animateValue = false }: SummaryCardProps) {
+function SummaryCard({ label, value, detail, icon, tone = "blue", valueTone, detailTone, featured = false, loading = false, unavailable = false, surfaceTone, to, animateValue = false, footer }: SummaryCardProps) {
   const className = `summary-card${featured ? " summary-card--featured" : ""}`;
   const content = <>
       <div className={`summary-icon ${tone}`}><Icon name={icon} size={19} /></div>
@@ -85,6 +86,7 @@ function SummaryCard({ label, value, detail, icon, tone = "blue", valueTone, det
       <span className="summary-detail" data-finance-tone={loading || unavailable ? undefined : detailTone}>
         {loading ? <span className="summary-skeleton summary-skeleton-detail" aria-hidden="true" /> : unavailable ? "Unable to load data" : detail}
       </span>
+      {footer}
     </>;
   return to
     ? <Link className={`${className} summary-card-link`} to={to} aria-busy={loading} data-surface-tone={loading || unavailable ? undefined : surfaceTone}>{content}</Link>

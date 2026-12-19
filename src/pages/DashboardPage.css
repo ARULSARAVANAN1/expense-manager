@@ -43,86 +43,12 @@
   gap: var(--space-4);
 }
 
-.monthly-dashboard .dashboard-summary {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin-bottom: var(--space-6);
-}
-
-.monthly-dashboard .content-card,
-.monthly-dashboard .summary-card {
-  border-color: transparent;
-  box-shadow: none;
-}
-
-.monthly-dashboard .summary-card {
-  transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
-}
-
-.monthly-dashboard .summary-card:hover {
-  border-color: transparent;
-  background: var(--surface-muted);
-  box-shadow: var(--shadow-card);
-  transform: translateY(-3px);
-}
-
-.monthly-dashboard .summary-card--featured {
-  background: var(--primary-soft);
-}
-
-.dashboard-summary .summary-card[data-surface-tone="income"] {
-  --summary-tint: var(--success-soft);
-  --summary-border: var(--success-border);
-  --summary-accent: var(--success);
-}
-
-.dashboard-summary .summary-card[data-surface-tone="expense"] {
-  --summary-tint: var(--danger-soft);
-  --summary-border: var(--danger-border);
-  --summary-accent: var(--danger);
-}
-
-.dashboard-summary .summary-card[data-surface-tone="purple"] {
-  --summary-tint: var(--purple-soft);
-  --summary-border: var(--purple-border);
-  --summary-accent: var(--purple);
-}
-
-.dashboard-summary .summary-card[data-surface-tone="warning"] {
-  --summary-tint: var(--warning-soft);
-  --summary-border: var(--warning-border);
-  --summary-accent: var(--warning);
-}
-
-.monthly-dashboard .dashboard-summary .summary-card[data-surface-tone] {
-  border-color: var(--summary-border);
-  background: linear-gradient(120deg, var(--summary-tint), color-mix(in srgb, var(--summary-tint) 45%, var(--surface)));
-  box-shadow: inset 3px 0 0 var(--summary-accent);
-}
-
-.dashboard-summary .summary-card[data-surface-tone] .summary-label {
-  color: var(--text-primary);
-  font-weight: var(--font-weight-medium);
-}
-
-.dashboard-summary .summary-card--featured .summary-label {
-  color: var(--text);
-  font-weight: var(--font-weight-bold);
-}
-
-.dashboard-summary .summary-card--featured .summary-value {
-  font-size: clamp(20px, 2vw, 24px);
-}
-
 .dashboard-insight {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
-  border: 0;
-  border-radius: var(--radius-card);
-  background: linear-gradient(110deg, var(--primary-soft), var(--card) 72%);
 }
 
 .dashboard-insight-icon {
@@ -132,8 +58,6 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: var(--radius-input);
-  color: var(--on-primary);
-  background: var(--primary);
 }
 
 .dashboard-insight-copy {
@@ -176,11 +100,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.monthly-dashboard .dashboard-summary .summary-card {
-  min-height: 112px;
-  padding: var(--space-4);
-}
-
 .monthly-dashboard .summary-card-link {
   cursor: pointer;
 }
@@ -199,19 +118,8 @@
   padding-right: var(--space-6);
 }
 
-.dashboard-summary .summary-value {
-  font-size: var(--font-size-financial);
-}
-
 .dashboard-summary .summary-detail {
   line-height: 1.5;
-}
-
-.dashboard-summary .summary-icon {
-  width: 27px;
-  height: 27px;
-  top: 12px;
-  right: 12px;
 }
 
 .monthly-dashboard .summary-card:hover .summary-icon,
