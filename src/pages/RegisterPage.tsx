@@ -92,7 +92,7 @@ function RegisterPage() {
             <div className="auth-appearance"><ThemeSelector /></div>
             <AuthBackground />
             <section className="register-card">
-                <p className="register-eyebrow">Expense Finance Manager</p>
+                <p className="register-eyebrow"><img src="/favicon.svg" width="30" height="30" alt=""/> Expense Manager</p>
                 <h1>Create your account</h1>
                 <p className="register-subtitle">
                     Set up your workspace to track expenses, monitor income, and plan smarter budgets.

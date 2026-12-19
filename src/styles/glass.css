@@ -143,7 +143,7 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 
 .brand-mark {
   background: var(--accent) !important;
-  color: #fff !important;
+  color: var(--on-primary) !important;
   border: 0 !important;
   border-radius: 12px !important;
   box-shadow: none;
@@ -190,7 +190,7 @@ h1, h2, h3 { letter-spacing: -0.015em; }
   border-radius: 10px;
 }
 .topbar-date-icon { background: var(--accent-soft); border-radius: 8px; color: var(--accent); }
-.profile-avatar { background: var(--accent) !important; color: #fff !important; font-weight: 700; }
+.profile-avatar { background: var(--accent) !important; color: var(--on-primary) !important; font-weight: 700; }
 
 /* ── Buttons ────────────────────────────────────────────── */
 .button, .topbar-add { border-radius: 10px; font-weight: 600; cursor: pointer; transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease; }

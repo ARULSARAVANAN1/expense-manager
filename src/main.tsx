@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Tooltip } from 'react-tooltip'
 import 'react-tooltip/dist/react-tooltip.css'
 import '@fontsource/inter/latin-400.css'
+import '@fontsource/inter/latin-500.css'
 import '@fontsource/inter/latin-600.css'
 import '@fontsource/inter/latin-700.css'
 import './styles/variables.css'
@@ -15,6 +16,7 @@ import StandaloneMode from "./components/StandaloneMode";
 import "./styles/mobile.css";
 import "./styles/glass.css";
 import "./styles/pwa.scss";
+import "./styles/edition.css";
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {

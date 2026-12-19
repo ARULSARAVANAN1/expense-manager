@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
 import PageHeader from "../components/PageHeader";
-import SummaryCard from "../components/SummaryCard";
+import Orbit from "../components/Orbit";
+import { SpendingProfile } from "../components/SpendingProfile";
+import { SummaryValue } from "../components/SummaryCard";
 import QuickExpense from "../components/QuickExpense";
 import MonthlyInsights from "../components/MonthlyInsights";
 import MonthlyAiSummary from "../components/MonthlyAiSummary";
@@ -112,13 +114,15 @@ function DashboardPage() {
   const savingsParams = new URLSearchParams(dateQuery);
   if (savingsCategoryId) savingsParams.set("category", savingsCategoryId);
   const savingsUrl = `/app/expenses?${savingsParams.toString()}#expense-list`;
-  const topCategoryParams = new URLSearchParams(dateQuery);
-  if (topCategory) topCategoryParams.set("category", topCategory.id);
-  const topCategoryUrl = `/app/expenses?${topCategoryParams.toString()}#expense-list`;
+  const limit = budgets.filter(item => item.month === month).reduce((sum, item) => sum + item.amount, 0);
+  const ranked = categoryTotals.filter(c => c.total > 0).slice(0, 4);
+  const net = incomeTotal - total;
+  const netShare = incomeTotal + total ? incomeTotal / (incomeTotal + total) * 100 : 0;
 
   function selectMonth(value: string) {
     if (!/^\d{4}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 1000 || Number(value.slice(5)) < 1 || Number(value.slice(5)) > 12) return;
     setMonth(value);
+    setSearch("");
     setCategoryId("");
     setSelectedDate("");
     setExpandedId(null);
@@ -144,7 +148,7 @@ function DashboardPage() {
 
   return (
     <div className="monthly-dashboard">
-      <PageHeader title="Dashboard" subtitle={`Your money at a glance · ${monthLabel}`} action={
+      <PageHeader title="Dashboard" subtitle={`${greeting}${firstName ? ", " + firstName : ""}`} action={
         <div className="header-actions">
           <div className="dashboard-month-picker">
             <button type="button" aria-label="Previous month" onClick={() => moveMonth(-1)}><Icon name="back" size={16} /></button>
@@ -155,25 +159,52 @@ function DashboardPage() {
         </div>
       } />
 
-      <aside className="dashboard-insight" aria-label={`${monthLabel} spending insight`}>
-        <span className="dashboard-insight-icon"><Icon name="sparkle" size={19} /></span>
-        <div className="dashboard-insight-copy">
-          <strong>{loading ? "Your spending snapshot" : `${greeting}${firstName ? `, ${firstName}` : ""}`}</strong>
-          <span>{loading ? "Updating your monthly overview…" : loadError ? "Your monthly spending snapshot could not be updated." : spendingInsight}</span>
-        </div>
-        <a className="text-link" href="#dashboard-activity-title">Explore activity<Icon name="next" size={15} /></a>
-      </aside>
-
-      <section className="summary-grid dashboard-summary" aria-label={`${monthLabel} summary`} aria-busy={loading}>
-        <SummaryCard animateValue to={!loading && !loadError ? `/app/income?${dateQuery}` : undefined} loading={loading} unavailable={!!loadError} surfaceTone="income" label="Income" value={formatCurrency(incomeTotal)} detail="Received this month" icon="income" tone="green" valueTone="income" />
-        <SummaryCard animateValue to={!loading && !loadError ? monthlyExpensesUrl : undefined} loading={loading} unavailable={!!loadError} surfaceTone="expense" label="Monthly spending" value={formatCurrency(total)} detail={changeDetail} icon="expense" tone="red" valueTone="expense" detailTone={previousTotal && total !== previousTotal ? total > previousTotal ? "negative" : "positive" : undefined} />
-        <SummaryCard animateValue to={!loading && !loadError ? "/app/reports" : undefined} loading={loading} unavailable={!!loadError} surfaceTone={incomeTotal >= total ? "income" : "expense"} featured footer={!loading && !loadError ? <div className="balance-split" aria-hidden="true"><span className="balance-split-bar"><i style={{ width: `${incomeTotal + total ? Math.round(incomeTotal / (incomeTotal + total) * 100) : 50}%` }} /></span><span className="balance-split-legend"><span>Income {formatCurrency(incomeTotal)}</span><span>Spent {formatCurrency(total)}</span></span></div> : undefined} label="Net balance" value={formatCurrency(incomeTotal - total)} detail="Monthly income minus expenses" icon="wallet" tone={incomeTotal >= total ? "green" : "red"} valueTone={incomeTotal === total ? undefined : incomeTotal > total ? "positive" : "negative"} />
-        <SummaryCard animateValue to={!loading && !loadError ? savingsUrl : undefined} loading={loading} unavailable={!!loadError} surfaceTone="income" label="Savings" value={formatCurrency(savingsTotal)} detail="Saving category this month" icon="wallet" tone="green" valueTone="positive" />
-        <SummaryCard animateValue to={!loading && !loadError ? monthlyExpensesUrl : undefined} loading={loading} unavailable={!!loadError} surfaceTone="purple" label="Transactions" value={String(monthlyExpenses.length)} detail="Expenses this month" icon="transactions" tone="purple" />
-        <SummaryCard to={!loading && !loadError ? topCategoryUrl : undefined} loading={loading} unavailable={!!loadError} surfaceTone="warning" label="Top category" value={topCategory?.name ?? "No spending"} detail={topCategory ? `${formatCurrency(topCategory.total)} this month` : "Add your first expense"} icon="categories" tone="orange" detailTone={topCategory ? "expense" : undefined} />
-      </section>
-
-      <MonthlyAiSummary key={`${userId}-${month}`} month={month} />
+      {loading ? <div className="overview-loading" aria-hidden="true" /> : !loadError && <>
+        <section className="ledger-grid" key={month} aria-label={`${monthLabel} summary`}>
+          <article className="net">
+            <Link to="/app/reports">Monthly net balance <Icon name="next" size={14}/></Link>
+            <strong><SummaryValue animate value={formatCurrency(net)} /></strong>
+            <p>{spendingInsight}</p>
+            <Orbit />
+            <a href="#dashboard-activity-title">View activity ↓</a>
+          </article>
+          <Link className="mini inflow" to={`/app/income?${dateQuery}`}>
+            <span><Icon name="income" size={16}/> Income</span>
+            <strong><SummaryValue animate value={formatCurrency(incomeTotal)}/></strong>
+            <small>Received in {monthLabel}</small>
+          </Link>
+          <Link className="mini outflow" to={monthlyExpensesUrl}>
+            <span><Icon name="expense" size={16}/> Expenses</span>
+            <strong><SummaryValue animate value={formatCurrency(total)}/></strong>
+            <small>{changeDetail}</small>
+          </Link>
+          <SpendingProfile month={month} limit={limit} expenses={expenses} onSelect={selectDate}/>
+        </section>
+        <section className="night" aria-label="Monthly breakdown">
+          <article>
+            <h3>Cash flow</h3>
+            <div className="flow-ring" style={{background:`conic-gradient(#d0f86b ${netShare}%, #464940 0)`}}>
+              <Icon name="wallet" size={22}/>
+            </div>
+            <Link to={`/app/income?${dateQuery}`}>Income <b>{formatCurrency(incomeTotal)}</b></Link>
+            <Link to={monthlyExpensesUrl}>Expenses <b>{formatCurrency(total)}</b></Link>
+          </article>
+          <article>
+            <h3>Top categories</h3>
+            {ranked.map(c => <button key={c.id} onClick={()=>selectCategory(c.id)}>
+              <span>{c.name}</span><i><em style={{width:c.total/(topCategory?.total || 1)*100+"%"}}/></i>
+              <b>{formatCurrency(c.total)}</b>
+            </button>)}
+            {!ranked.length && <p>Record expenses to compare categories.</p>}
+          </article>
+          <article>
+            <h3>Monthly activity</h3>
+            <Link to={savingsUrl}>Savings category <b>{formatCurrency(savingsTotal)}</b></Link>
+            <Link to={monthlyExpensesUrl}>Expenses recorded <b>{monthlyExpenses.length}</b></Link>
+            <Link to={monthlyExpensesUrl}>Average per expense <b>{monthlyExpenses.length ? formatCurrency(total/monthlyExpenses.length) : "—"}</b></Link>
+          </article>
+        </section>
+      </>}
       <QuickExpense />
       {loadError && <div className="inline-error" role="alert">{loadError}<button className="button button-secondary" onClick={() => { setLoading(true); setReload((value) => value + 1); }}>Retry</button></div>}
       {loading && <p className="sr-only" role="status">Loading your finance data…</p>}
@@ -214,6 +245,7 @@ function DashboardPage() {
         {matching.length > 5 && <button className="activity-show-more" onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer transactions" : `Show all ${matching.length} matching transactions`}<Icon name={showAll ? "back" : "next"} size={15} /></button>}
       </section>
 
+      <MonthlyAiSummary key={`${userId}-${month}`} month={month} />
       <MonthlyInsights key={month} month={month} expenses={expenses} incomes={incomes} categories={categories} budgets={budgets}>
         <section className="dashboard-month-charts" aria-label={`${monthLabel} spending charts`}>
           <article className="content-card">

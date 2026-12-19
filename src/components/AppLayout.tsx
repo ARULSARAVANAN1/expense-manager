@@ -64,6 +64,7 @@ function AppLayout() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    const toggle = toggleRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     sidebarRef.current?.querySelector<HTMLButtonElement>(".sidebar-close")?.focus();
@@ -92,7 +93,7 @@ function AppLayout() {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKey);
       desktop.removeEventListener("change", closeOnDesktop);
-      toggleRef.current?.focus();
+      toggle?.focus();
     };
   }, [menuOpen]);
 
@@ -139,6 +140,26 @@ function AppLayout() {
       </aside>
       <div className="app-main" inert={menuOpen}>
         <header className="topbar">
+          <Link className="wordmark" to="/app/dashboard"><img src="/favicon.svg" alt="" width="32" height="32"/>Expense Manager</Link>
+          <nav className="desk-nav" aria-label="Main navigation">
+            {["dashboard", "expenses", "income", "reports", "budgets", "goals"].map(path =>
+              <NavLink key={path} to={`/app/${path}`}>{path === "dashboard" ? "Overview" : path}</NavLink>)}
+            <details key={location.pathname} onBlur={e => {
+              if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+            }} onKeyDown={e => {
+              if (e.key === "Escape") {
+                e.currentTarget.open = false;
+                e.currentTarget.querySelector("summary")?.focus();
+              }
+            }}>
+              <summary>More <Icon name="next" size={12}/></summary>
+              <div>
+                <NavLink to="/app/accounts">Accounts</NavLink>
+                <NavLink to="/app/categories">Categories</NavLink>
+                <NavLink to="/app/recurring">Recurring expenses</NavLink>
+              </div>
+            </details>
+          </nav>
           <div className="topbar-heading"><span className="topbar-page-icon" data-page={pageIcon}><Icon name={pageIcon === "accounts" ? "wallet" : pageIcon === "expenses" ? "expense" : pageIcon === "budgets" ? "budget" : pageIcon === "goals" ? "target" : pageIcon} size={21} /></span><h1>{pageTitle}</h1></div>
           <div className="topbar-actions">
             <time className="topbar-date" dateTime={dateValue} aria-label={`Today, ${weekdayLabel}, ${dateLabel}`}>
