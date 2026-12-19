@@ -86,14 +86,14 @@ function LoginPage() {
             <div className="auth-appearance"><ThemeSelector /></div>
             <AuthBackground />
             <section className="login-card">
-                <p className="login-eyebrow">Expense Finance Manager</p>
+                <p className="login-eyebrow"><img src="/favicon.svg" width="30" height="30" alt=""/> Expense Manager</p>
                 <h1>Welcome back</h1>
                 <p className="login-subtitle">
                     Sign in to monitor spending, control your budget, and keep your goals on track.
                 </p>
 
                 {error && <p className="login-error" role="alert">{error}</p>}
-                <div className="google-signin-section" aria-busy={isSubmitting}>
+                <div hidden={!googleClientId} className="google-signin-section" aria-busy={isSubmitting}>
                     {googleClientId ? <GoogleOAuthProvider clientId={googleClientId} onScriptLoadError={() => setGoogleScriptError(true)}>
                         {googleScriptError ? <p className="login-error" role="alert">Google sign-in could not load. Check your connection or sign in with email.</p> :
                             <fieldset className="google-signin-control" disabled={isSubmitting} inert={isSubmitting}>
@@ -108,7 +108,7 @@ function LoginPage() {
                     </>}
                     {isSubmitting && <p className="google-setup-notice" role="status">Signing in...</p>}
                 </div>
-                <div className="login-divider"><span>or sign in with email</span></div>
+                <div hidden={!googleClientId} className="login-divider"><span>or sign in with email</span></div>
                 <form className="login-form" onSubmit={handleSubmit}>
 
                     <label htmlFor="email">Email</label>

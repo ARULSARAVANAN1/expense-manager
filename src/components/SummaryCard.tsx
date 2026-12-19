@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 type FinanceTone = "income" | "expense" | "positive" | "negative" | "warning";
 
-function SummaryValue({ value, animate }: { value: string; animate: boolean }) {
+export function SummaryValue({ value, animate }: { value: string; animate: boolean }) {
   const match = /^([^0-9]*)([\d,]+(?:\.\d+)?)(.*)$/.exec(value);
   const target = match ? Number(match[2].replace(/,/g, "")) : null;
   const decimals = match?.[2].split(".")[1]?.length ?? 0;
@@ -33,7 +33,7 @@ function SummaryValue({ value, animate }: { value: string; animate: boolean }) {
       currentRef.current = target;
     };
     const animateFrame = (now: number) => {
-      const progress = Math.min((now - startTime) / 550, 1);
+      const progress = Math.max(0, Math.min((now - startTime) / 550, 1));
       const eased = 1 - (1 - progress) ** 3;
       const next = startValue + (target - startValue) * eased;
       currentRef.current = next;
