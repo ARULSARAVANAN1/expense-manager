@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
 import PageHeader from "../components/PageHeader";
-import Orbit from "../components/Orbit";
 import { SpendingProfile } from "../components/SpendingProfile";
 import { SummaryValue } from "../components/SummaryCard";
 import QuickExpense from "../components/QuickExpense";
@@ -117,7 +116,12 @@ function DashboardPage() {
   const limit = budgets.filter(item => item.month === month).reduce((sum, item) => sum + item.amount, 0);
   const ranked = categoryTotals.filter(c => c.total > 0).slice(0, 4);
   const net = incomeTotal - total;
-  const netShare = incomeTotal + total ? incomeTotal / (incomeTotal + total) * 100 : 0;
+  const metrics = [
+    { label: "Expenses", value: formatCurrency(total), detail: changeDetail, icon: "expense", url: monthlyExpensesUrl },
+    { label: "Income", value: formatCurrency(incomeTotal), detail: monthLabel, icon: "income", url: `/app/income?${dateQuery}` },
+    { label: "Savings", value: formatCurrency(savingsTotal), detail: "Savings category", icon: "target", url: savingsUrl },
+    { label: "Transactions", value: String(monthlyExpenses.length), detail: "Expenses recorded", icon: "transactions", url: monthlyExpensesUrl },
+  ];
 
   function selectMonth(value: string) {
     if (!/^\d{4}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 1000 || Number(value.slice(5)) < 1 || Number(value.slice(5)) > 12) return;
@@ -160,91 +164,92 @@ function DashboardPage() {
       } />
 
       {loading ? <div className="overview-loading" aria-hidden="true" /> : !loadError && <>
-        <section className="ledger-grid" key={month} aria-label={`${monthLabel} summary`}>
-          <article className="net">
-            <Link to="/app/reports">Monthly net balance <Icon name="next" size={14}/></Link>
-            <strong><SummaryValue animate value={formatCurrency(net)} /></strong>
-            <p>{spendingInsight}</p>
-            <Orbit />
-            <a href="#dashboard-activity-title">View activity ↓</a>
-          </article>
-          <Link className="mini inflow" to={`/app/income?${dateQuery}`}>
-            <span><Icon name="income" size={16}/> Income</span>
-            <strong><SummaryValue animate value={formatCurrency(incomeTotal)}/></strong>
-            <small>Received in {monthLabel}</small>
-          </Link>
-          <Link className="mini outflow" to={monthlyExpensesUrl}>
-            <span><Icon name="expense" size={16}/> Expenses</span>
-            <strong><SummaryValue animate value={formatCurrency(total)}/></strong>
-            <small>{changeDetail}</small>
-          </Link>
-          <SpendingProfile month={month} limit={limit} expenses={expenses} onSelect={selectDate}/>
-        </section>
-        <section className="night" aria-label="Monthly breakdown">
-          <article>
-            <h3>Cash flow</h3>
-            <div className="flow-ring" style={{background:`conic-gradient(#d0f86b ${netShare}%, #464940 0)`}}>
-              <Icon name="wallet" size={22}/>
+        <p className="overview-note">{spendingInsight}</p>
+        <section className="overview-row" key={month} aria-label={`${monthLabel} summary`}>
+          <article className="balance-panel">
+            <div className="overview-label">Monthly net balance <small>INR</small></div>
+            <strong><SummaryValue animate value={formatCurrency(net)}/></strong>
+            <p>Income minus expenses</p>
+            <div className="balance-actions">
+              <Link to="/app/expenses/new"><Icon name="plus" size={16}/> Expense</Link>
+              <Link to={`/app/income?${dateQuery}`}><Icon name="income" size={16}/> Income</Link>
             </div>
-            <Link to={`/app/income?${dateQuery}`}>Income <b>{formatCurrency(incomeTotal)}</b></Link>
-            <Link to={monthlyExpensesUrl}>Expenses <b>{formatCurrency(total)}</b></Link>
+            <div className="account-snapshot">
+              <div className="overview-label">Top categories <Link to={monthlyExpensesUrl}>View all <Icon name="next" size={13}/></Link></div>
+              <div>{ranked.slice(0,3).map(c =>
+                <button key={c.id} onClick={() => selectCategory(c.id)}>
+                  <span><Icon name={c.icon} size={15}/> {c.name}</span>
+                  <b>{formatCurrency(c.total)}</b>
+                  <small>{total ? Math.round(c.total/total*100) : 0}%</small>
+                </button>)}
+                {!ranked.length && <p>Categories appear after your first expense.</p>}
+              </div>
+            </div>
           </article>
-          <article>
-            <h3>Top categories</h3>
-            {ranked.map(c => <button key={c.id} onClick={()=>selectCategory(c.id)}>
-              <span>{c.name}</span><i><em style={{width:c.total/(topCategory?.total || 1)*100+"%"}}/></i>
-              <b>{formatCurrency(c.total)}</b>
-            </button>)}
-            {!ranked.length && <p>Record expenses to compare categories.</p>}
-          </article>
-          <article>
-            <h3>Monthly activity</h3>
-            <Link to={savingsUrl}>Savings category <b>{formatCurrency(savingsTotal)}</b></Link>
-            <Link to={monthlyExpensesUrl}>Expenses recorded <b>{monthlyExpenses.length}</b></Link>
-            <Link to={monthlyExpensesUrl}>Average per expense <b>{monthlyExpenses.length ? formatCurrency(total/monthlyExpenses.length) : "—"}</b></Link>
-          </article>
+          <div className="metric-panel">
+            {metrics.map(item => <Link key={item.label} to={item.url}>
+              <span>{item.label}<Icon name={item.icon} size={17}/></span>
+              <strong><SummaryValue animate value={item.value}/></strong>
+              <small>{item.detail}</small>
+            </Link>)}
+          </div>
+          <SpendingProfile month={month} expenses={expenses} category={topCategory} onSelect={selectMonth}/>
         </section>
       </>}
-      <QuickExpense />
-      {loadError && <div className="inline-error" role="alert">{loadError}<button className="button button-secondary" onClick={() => { setLoading(true); setReload((value) => value + 1); }}>Retry</button></div>}
-      {loading && <p className="sr-only" role="status">Loading your finance data…</p>}
-      <section className="content-card dashboard-activity" aria-labelledby="dashboard-activity-title">
-        <div className="card-heading">
-          <div><h3 id="dashboard-activity-title">Recent transactions <span className="activity-count">{matching.length}</span></h3><p>{selectedDate ? `Showing expenses for ${formatDate(selectedDate)}` : `Explore your expenses for ${monthLabel}. Select a transaction for a quick preview.`}{categoryId ? ` · ${categories.find((category) => category.id === categoryId)?.name ?? "Selected category"}` : ""}</p></div>
-          <Link className="text-link" to={`/app/expenses?${dateQuery}`}>View all <Icon name="next" size={15} /></Link>
+      <div className="activity-layout">
+        <div className="planning-column">
+          {!loading && !loadError && <Link className="limit-panel" to="/app/budgets">
+            <h3>Monthly spending limit <Icon name="next" size={16}/></h3>
+            {limit > 0 ? <>
+              <div><i style={{width:Math.min(100,total/limit*100)+"%"}}/></div>
+              <span>{formatCurrency(total)} spent <b>{formatCurrency(limit)}</b></span>
+              <small>{formatCurrency(Math.abs(limit-total))} {total > limit ? "over" : "left across"} combined budgets</small>
+            </> : <p>Set a budget to track this month’s spending.</p>}
+          </Link>}
+          <QuickExpense />
         </div>
-        <div className="activity-toolbar">
-          <label className="search-field"><Icon name="search" size={17} /><input aria-label="Search recent transactions" placeholder="Search merchant, notes or account…" value={search} onChange={(event) => { setSearch(event.target.value); setShowAll(false); }} /></label>
-          <select className="select-control" aria-label="Recent transaction category" value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setShowAll(false); }}>
-            <option value="">All categories</option>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
-          </select>
-          {(search || categoryId || selectedDate) && <button className="reset-button" onClick={() => { setSearch(""); setCategoryId(""); setSelectedDate(""); setShowAll(false); }}><Icon name="reset" size={14} />Clear</button>}
-        </div>
-        <div className="activity-list" key={`${search.trim().toLowerCase()}-${categoryId}-${selectedDate}-${showAll}`}>
-          {visible.map((expense) => {
-            const category = categories.find((item) => item.id === expense.categoryId);
-            const expanded = expense.id === expandedId;
-            return (
-              <article className={`activity-item${expanded ? " is-expanded" : ""}`} key={expense.id}>
-                <button className="activity-trigger" type="button" aria-expanded={expanded} aria-controls={`preview-${expense.id}`} onClick={() => setExpandedId(expanded ? null : expense.id)}>
-                  <span className="activity-category-icon" style={getCategoryStyle(category)}><Icon name={category?.icon ?? "categories"} size={21} /></span>
-                  <span className="activity-description"><strong>{expense.description}</strong><span>{expense.categoryName} <span aria-hidden="true">·</span> {expense.accountName ?? "No account"}</span></span>
-                  <span className="activity-date">{formatDate(expense.date)}</span>
-                  <span className="activity-amount" data-finance-tone="expense">{formatCurrency(expense.amount)}<small data-finance-tone="expense">Expense</small></span>
-                  <span className="activity-chevron"><Icon name="next" size={16} /></span>
-                </button>
-                {expanded && <div className="activity-preview" id={`preview-${expense.id}`}>
-                  <dl><div><dt>Transaction date</dt><dd>{formatDate(expense.date)}</dd></div><div><dt>Payment method</dt><dd>{expense.accountName ?? "No account"}</dd></div><div><dt>Notes</dt><dd>{expense.notes || "No notes added."}</dd></div></dl>
-                  <div className="activity-preview-actions"><Link className="button button-secondary" to={`/app/expenses/${expense.id}`}>View details<Icon name="next" size={14} /></Link><Link className="button button-secondary" to={`/app/expenses/${expense.id}/edit`}><Icon name="edit" size={14} />Edit expense</Link></div>
-                </div>}
-              </article>
-            );
-          })}
-          {!visible.length && <div className="empty-state"><span><Icon name="search" size={22} /></span><h3>{monthlyExpenses.length ? "No matching transactions" : "No expenses this month"}</h3><p>{monthlyExpenses.length ? "Try another search, date, or category." : `Start tracking your spending for ${monthLabel}.`}</p>{!monthlyExpenses.length && <Link className="button button-primary" to="/app/expenses/new"><Icon name="plus" size={16} />Add expense</Link>}</div>}
-        </div>
-        {matching.length > 5 && <button className="activity-show-more" onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer transactions" : `Show all ${matching.length} matching transactions`}<Icon name={showAll ? "back" : "next"} size={15} /></button>}
-      </section>
+        <div className="transaction-column">
+          {loadError && <div className="inline-error" role="alert">{loadError}<button className="button button-secondary" onClick={() => { setLoading(true); setReload((value) => value + 1); }}>Retry</button></div>}
+          {loading && <p className="sr-only" role="status">Loading your finance data…</p>}
+          <section className="content-card dashboard-activity" aria-labelledby="dashboard-activity-title">
+            <div className="card-heading">
+              <div><h3 id="dashboard-activity-title">Recent transactions <span className="activity-count">{matching.length}</span></h3><p>{selectedDate ? `Showing expenses for ${formatDate(selectedDate)}` : `Explore your expenses for ${monthLabel}. Select a transaction for a quick preview.`}{categoryId ? ` · ${categories.find((category) => category.id === categoryId)?.name ?? "Selected category"}` : ""}</p></div>
+              <Link className="text-link" to={`/app/expenses?${dateQuery}`}>View all <Icon name="next" size={15} /></Link>
+            </div>
+            <div className="activity-toolbar">
+              <label className="search-field"><Icon name="search" size={17} /><input aria-label="Search recent transactions" placeholder="Search merchant, notes or account…" value={search} onChange={(event) => { setSearch(event.target.value); setShowAll(false); }} /></label>
+              <select className="select-control" aria-label="Recent transaction category" value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setShowAll(false); }}>
+                <option value="">All categories</option>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
+              </select>
+              {(search || categoryId || selectedDate) && <button className="reset-button" onClick={() => { setSearch(""); setCategoryId(""); setSelectedDate(""); setShowAll(false); }}><Icon name="reset" size={14} />Clear</button>}
+            </div>
+            <div className="activity-list" key={`${search.trim().toLowerCase()}-${categoryId}-${selectedDate}-${showAll}`}>
+              {visible.map((expense) => {
+                const category = categories.find((item) => item.id === expense.categoryId);
+                const expanded = expense.id === expandedId;
+                return (
+                  <article className={`activity-item${expanded ? " is-expanded" : ""}`} key={expense.id}>
+                    <button className="activity-trigger" type="button" aria-expanded={expanded} aria-controls={`preview-${expense.id}`} onClick={() => setExpandedId(expanded ? null : expense.id)}>
+                      <span className="activity-category-icon" style={getCategoryStyle(category)}><Icon name={category?.icon ?? "categories"} size={21} /></span>
+                      <span className="activity-description"><strong>{expense.description}</strong><span>{expense.categoryName} <span aria-hidden="true">·</span> {expense.accountName ?? "No account"}</span></span>
+                      <span className="activity-date">{formatDate(expense.date)}</span>
+                      <span className="activity-amount" data-finance-tone="expense">{formatCurrency(expense.amount)}<small data-finance-tone="expense">Expense</small></span>
+                      <span className="activity-chevron"><Icon name="next" size={16} /></span>
+                    </button>
+                    {expanded && <div className="activity-preview" id={`preview-${expense.id}`}>
+                      <dl><div><dt>Transaction date</dt><dd>{formatDate(expense.date)}</dd></div><div><dt>Payment method</dt><dd>{expense.accountName ?? "No account"}</dd></div><div><dt>Notes</dt><dd>{expense.notes || "No notes added."}</dd></div></dl>
+                      <div className="activity-preview-actions"><Link className="button button-secondary" to={`/app/expenses/${expense.id}`}>View details<Icon name="next" size={14} /></Link><Link className="button button-secondary" to={`/app/expenses/${expense.id}/edit`}><Icon name="edit" size={14} />Edit expense</Link></div>
+                    </div>}
+                  </article>
+                );
+              })}
+              {!visible.length && <div className="empty-state"><span><Icon name="search" size={22} /></span><h3>{monthlyExpenses.length ? "No matching transactions" : "No expenses this month"}</h3><p>{monthlyExpenses.length ? "Try another search, date, or category." : `Start tracking your spending for ${monthLabel}.`}</p>{!monthlyExpenses.length && <Link className="button button-primary" to="/app/expenses/new"><Icon name="plus" size={16} />Add expense</Link>}</div>}
+            </div>
+            {matching.length > 5 && <button className="activity-show-more" onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer transactions" : `Show all ${matching.length} matching transactions`}<Icon name={showAll ? "back" : "next"} size={15} /></button>}
+          </section>
 
+        </div>
+      </div>
       <MonthlyAiSummary key={`${userId}-${month}`} month={month} />
       <MonthlyInsights key={month} month={month} expenses={expenses} incomes={incomes} categories={categories} budgets={budgets}>
         <section className="dashboard-month-charts" aria-label={`${monthLabel} spending charts`}>

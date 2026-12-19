@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 
 const paths = {
+  light: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",
+  dark: "M21 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z",
   trend: "M3 17l6-6 4 4 8-10 M15 5h6v6",
   bulb: "M9 18h6 M9 21h6 M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4",
   "circle-check": "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M8 12l3 3 5-6",
